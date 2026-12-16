@@ -2,7 +2,7 @@
 
 A personal, self-hosted **Zotero MCP server with 26 tools** accessible to ChatGPT through **OpenAI Secure MCP Tunnel**. Supports bibliographic search and management, collections, notes, tags, downloading and reading PDFs. Linux and macOS installers use the **Bitwarden CLI** to keep API credentials out of the repository.
 
-> **Status:** v4 code previously used successfully on Ubuntu; a completely fresh installation and the macOS path have **not** yet been end-to-end verified. Review the scripts before running them. This is a community project and is not an official Zotero, Bitwarden, Cloudflare, or OpenAI release.
+> **Status:** Linux reinstallation validated on Ubuntu 22.04 with Python 3.12 and Zotero Snap 10.0.10, including reboot and end-to-end MCP operations. A pristine Ubuntu installation, macOS and simultaneous tunnel clients remain unverified. Review the scripts before running them. This is a community project and is not an official Zotero, Bitwarden, Cloudflare, or OpenAI release.
 
 ## Architecture
 
@@ -123,6 +123,16 @@ bash rollback.sh ~/zotero-mcp/backup-v4.REPLACE_WITH_REAL_DIRECTORY
 
 The update and manual rollback were tested on the original Ubuntu installation; automated rollback following every possible failure was not. Do not remove old environments/backups while they may be needed.
 
+## Validation record — 2026-12-16
+
+- Ubuntu 22.04: reinstallation from GitHub after removal of the previous service and configuration; existing system dependencies were retained.
+- Python 3.10 failed to resolve PyMuPDF 2.2; Python 3.12 installed the pinned dependencies successfully.
+- Bitwarden EU login, secure-note retrieval, 16 automated tests, MCP smoke test and tunnel startup passed.
+- After correcting desktop autostart to use the absolute Zotero executable path, a reboot confirmed automatic startup of Zotero and MCP, with both APIs reachable from ChatGPT.
+- Temporary-item creation, metadata and tag updates, note creation, arXiv PDF attachment (15 pages), remote and local PDF extraction, and trash operation passed. Local PDF access initially failed before synchronization; remote fallback succeeded. The original active library count was restored. The attachment reused existing remote storage, so a fresh binary upload was not demonstrated in this run.
+- The server logged validation warnings for `server/discover`; ordinary tool calls succeeded. Protocol compatibility remains to be investigated.
+- Pending: pristine Linux installation, macOS installation, simultaneous clients and full rerun of the final installer revision.
+
 ## Development and tests
 
 `server.py`, `pdf_manager.py`, and `pdf_security.py` implement the MCP service. The scripts `test_v4_security.py`, `test_v4_advanced.py` and `smoke.py` test security guards and basic metadata/tool availability. The tests do **not** constitute a penetration test. Run only after installing dependencies:
@@ -130,7 +140,9 @@ The update and manual rollback were tested on the original Ubuntu installation; 
 ```bash
 python -m unittest -v test_v4_security test_v4_advanced
 python smoke.py
-bash -n install-linux.sh update.sh rollback.sh
+for script in install-linux.sh install-macos.sh update.sh rollback.sh; do
+  bash -n "$script" || exit 1
+done
 ```
 
 ## Distribution scope

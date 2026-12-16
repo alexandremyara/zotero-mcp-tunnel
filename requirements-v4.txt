@@ -1,0 +1,6 @@
+mcp==1.30.0
+python-dotenv==1.2.4
+httpx==0.29.0
+pymupdf==2.2
+pycurl==7.49.0
+certifi==2026.11.20

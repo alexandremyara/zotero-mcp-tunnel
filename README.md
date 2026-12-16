@@ -28,7 +28,7 @@ The runtime named **`tunnel-client-runtime-cloudflared`** is an official compone
 2. A [Zotero Web API key](https://www.zotero.org/settings/keys/new) with suitable read/write permissions for your Zotero library, and your numeric Zotero user ID. Never reuse someone else's ID/key.
 3. An OpenAI account/workspace with Secure MCP Tunnel access: create your **own** tunnel and obtain its **tunnel ID** and **runtime API key** with **Tunnels Read + Use** permissions. Refer to the [official setup instructions](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels) for current UI steps and eligibility.
 4. [Bitwarden CLI (`bw`)](https://bitwarden.com/help/cli/) installed and a Bitwarden account. The installer supports Bitwarden `.com` and `.eu`. You may install the CLI via the [official instructions](https://bitwarden.com/help/cli/); one supported method is `npm install -g @bitwarden/cli` when Node/npm is installed.
-5. Ubuntu/Debian with `sudo` and Python 3 venv tooling, or macOS with [Homebrew](https://brew.sh/). The install scripts install Python packages and system prerequisites. An internet connection is required.
+5. Ubuntu/Debian with `sudo` and Python 3.12 with venv and development headers, or macOS with [Homebrew](https://brew.sh/). The install scripts install Python packages and system prerequisites. An internet connection is required.
 
 ## Step 1 — Store your own credentials in Bitwarden
 
@@ -44,6 +44,17 @@ CONTROL_PLANE_API_KEY=YOUR_OPENAI_TUNNEL_RUNTIME_KEY
 Use the fields exactly as written, without surrounding quotes, spaces or extra punctuation. **Do not commit this filled note or local `.env` files to GitHub.** The tracked `.env.example` contains placeholders only. The optional `UNPAYWALL_EMAIL` is collected separately by the installer.
 
 ## Step 2 — Install
+
+On Linux, Python 3.12 is required by the tested dependency set. On Ubuntu 22.04, Python 3.10 is insufficient for the pinned PyMuPDF 2.2 package. If Python 3.12 is not available from your distribution, Ubuntu users may choose the third-party Deadsnakes PPA:
+
+```bash
+sudo apt install -y software-properties-common
+sudo add-apt-repository ppa:deadsnakes/ppa
+sudo apt update
+sudo apt install -y python3.12 python3.12-venv python3.12-dev
+```
+
+The installer does not add third-party repositories or replace the system Python. On other distributions, obtain Python 3.12 and its development packages using the appropriate package source.
 
 ```bash
 # Clone the public repository.

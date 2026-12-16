@@ -3,16 +3,21 @@ set -euo pipefail
 umask 077
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 [[ -f "$HERE/server.py" ]] || { echo "server.py manquant"; exit 1; }
+if ! command -v python3.12 >/dev/null || ! python3.12 -c 'import sys; assert sys.version_info[:2] == (3, 12)' ; then
+  echo 'Python 3.12 is required. Install it with venv and development headers; see README.md.' >&2
+  exit 1
+fi
 D="$HOME/zotero-mcp"; C="$HOME/.config/tunnel-client"; B="$HOME/.local/bin"
 if [[ -e "$D/server.py" || -e "$D/.env" ]]; then echo "Installation existante : utiliser update.sh"; exit 1; fi
 mkdir -p "$D" "$C" "$B" "$HOME/.config/systemd/user"
 chmod 700 "$C"
 sudo apt-get update
-sudo apt-get install -y python3 python3-venv python3-dev build-essential libcurl4-openssl-dev libssl-dev curl ca-certificates
+sudo apt-get install -y python3.12-venv python3.12-dev build-essential libcurl4-openssl-dev libssl-dev curl ca-certificates
 if ! command -v zotero-snap >/dev/null && ! command -v zotero >/dev/null; then
   echo 'Installe Zotero depuis https://www.zotero.org/download/ ou via ton gestionnaire de paquets, puis connecte ton compte et active son API locale.'
 fi
-python3 -m venv "$D/.venv"
+python3.12 -m venv "$D/.venv"
+"$D/.venv/bin/python" -m pip install --upgrade pip
 "$D/.venv/bin/pip" install -r "$HERE/requirements-v4.txt"
 # Récupération des secrets sans exécuter le contenu de la note.
 if ! command -v bw >/dev/null; then

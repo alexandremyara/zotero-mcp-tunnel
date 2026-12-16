@@ -91,8 +91,8 @@ systemctl --user daemon-reload
 systemctl --user enable zotero-mcp.service
 systemctl --user restart zotero-mcp.service
 mkdir -p "$HOME/.config/autostart"
-if command -v zotero-snap >/dev/null; then zcmd=zotero-snap; elif command -v zotero >/dev/null; then zcmd=zotero; else zcmd=""; fi
-if [[ -n "$zcmd" ]]; then printf "[Desktop Entry]\nType=Application\nName=Zotero\nExec=%s\nTerminal=false\n" "$zcmd" > "$HOME/.config/autostart/zotero.desktop"; fi
+if command -v zotero-snap >/dev/null; then zcmd=$(command -v zotero-snap); elif command -v zotero >/dev/null; then zcmd=$(command -v zotero); else zcmd=""; fi
+if [[ -n "$zcmd" ]]; then printf "[Desktop Entry]\nType=Application\nName=Zotero\nExec=%s\nTerminal=false\nX-GNOME-Autostart-enabled=true\n" "$zcmd" > "$HOME/.config/autostart/zotero.desktop"; fi
 echo 'Vérification : curl http://127.0.0.1:8080/readyz'
 echo 'Logs : journalctl --user -u zotero-mcp -f'
 echo 'Associe le tunnel à ton plugin ChatGPT : https://chatgpt.com/#settings (Applications, mode développeur).'
